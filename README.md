@@ -1,149 +1,82 @@
-# 🎬 Subtitle Translator — Local AI Subtitle Translation
+# Subtitle Studio
 
-**Translate SRT, ASS, SSA, VTT, and LRC subtitles to Persian with local AI.**
+**Translate the dialogue. Preserve the timing.**
 
-Subtitle Translator is a privacy-friendly, beginner-friendly desktop app powered by **Ollama**, **LM Studio**, and other OpenAI-compatible local AI servers. Drop in a subtitle file, choose a model, and download the translated result.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[![GitHub stars](https://img.shields.io/github/stars/mshojaei77/SubTrans-Ollama?style=for-the-badge)](https://github.com/mshojaei77/SubTrans-Ollama/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/mshojaei77/SubTrans-Ollama?style=for-the-badge)](https://github.com/mshojaei77/SubTrans-Ollama/releases)
-[![License](https://img.shields.io/github/license/mshojaei77/SubTrans-Ollama?style=for-the-badge)](LICENSE)
+Local-first AI subtitle translation with contextual dialogue, glossary, translation memory, quality review and resumable jobs.
 
-⭐ **Like the project? Star the repository to help other subtitle fans find it!**
+> Status: existing prototype under active refinement. Current features are based on the source tree; no new runtime tests were run for this documentation change.
 
-## Why use it?
+## Designed for subtitle localization
 
-- **Local and private:** with Ollama or LM Studio, subtitle text stays on your computer.
-- **Simple workflow:** upload → translate → download.
-- **Multiple AI engines:** automatically discover Ollama or LM Studio models.
-- **Subtitle-safe:** timestamps, numbering, ordering, and ASS/SSA styling are preserved.
-- **Reliable for long files:** context, glossary, translation memory, quality checks, parallel workers, and resume checkpoints are built in.
-- **Local web interface:** use it in your browser without a cloud account.
+Subtitle Studio (formerly SubTrans-Ollama) translates timed text with locally hosted language models. Its current workflow is Persian-focused; more language pairs are a roadmap goal, not an already validated capability.
 
-## Quick start: local web app
-
-1. Install one local AI engine: [Ollama](#ollama-setup) or [LM Studio](#lm-studio-setup).
-2. Install dependencies with `uv sync`.
-3. Start the service with `uvicorn src.api.main:app`.
-4. In another terminal, run `streamlit run app.py`.
-5. Open the local address shown in your browser, drop in a subtitle, and click **Translate**.
-
-## Ollama setup
-
-1. Install [Ollama](https://ollama.com/download).
-2. Leave Ollama running in the background.
-3. Download a Gemma 4 model. The recommended starting point is **Gemma 4 E2B**:
-
-   ```text
-   ollama pull google/gemma-4-E2B
-   ```
-
-4. Open Subtitle Translator. It detects Ollama and lists your installed models automatically.
-
-For a stronger GPU, try a larger Gemma 4 model such as **E4B**, **12B**, **26B A4B**, or **31B**. Larger models may improve quality but require more memory. See the [Gemma 4 model card](https://huggingface.co/google/gemma-4-E2B).
-
-## LM Studio setup
-
-LM Studio is a friendly alternative to Ollama with a graphical model manager.
-
-1. Download [LM Studio](https://lmstudio.ai/).
-2. Open LM Studio and search for a Gemma 4 model.
-3. Download a model that fits your computer.
-4. Open the **Developer** or **Local Server** tab.
-5. Load the model and start the local server.
-6. Leave LM Studio open, then start Subtitle Translator.
-
-The app automatically checks LM Studio at `http://localhost:1234/v1` when Ollama is unavailable. It lists the loaded model so you can select it without copying model IDs or editing configuration files.
-
-## Supported subtitle formats
-
-| Format | Typical use |
+| Capability | Current implementation |
 | --- | --- |
-| `.srt` | Movies, TV, and streaming subtitles |
-| `.ass` / `.ssa` | Styled anime and advanced subtitles |
-| `.vtt` | Web video and browser captions |
-| `.lrc` | Timed lyrics |
+| Providers | Ollama, LM Studio, OpenAI-compatible adapter |
+| Formats | SRT, ASS, SSA, VTT, LRC |
+| Translation | Context windows, terminology glossary, translation memory |
+| Quality | Structure validation and review/correction components |
+| Execution | Parallel workers, progress, checkpoints, cancellation and resume |
+| Interface | FastAPI service and local Streamlit interface |
 
-The translator changes subtitle text while preserving timing and supported style metadata. AI output is not guaranteed to be perfect, especially for slang, jokes, names, and ambiguous dialogue.
+```mermaid
+flowchart LR
+  A[Subtitle file] --> B[Parse cues]
+  B --> C[Context and glossary]
+  C --> D[Translation workers]
+  D --> E[Validation and quality review]
+  E --> F[Reconstruct subtitle]
+  D --> G[Job checkpoints]
+  G --> D
+```
 
-## What happens during translation?
+## Quick start
 
-1. The subtitle file is validated and parsed.
-2. Nearby lines provide context for pronouns and references.
-3. Glossary terms keep names and terminology consistent.
-4. Previously translated lines are reused when safe.
-5. The model returns text only; subtitle structure is protected.
-6. Quality checks and checkpoints make long translations safer.
-7. The translated file is ready to download.
+Prerequisites: Python 3.12+ (as declared in pyproject.toml), uv, and a running Ollama or LM Studio server with a compatible model installed.
 
-## Need help?
+```bash
+git clone https://github.com/mshojaei77/SubtitleStudio.git
+cd SubtitleStudio
+uv sync
+uv run uvicorn src.api.main:app
+```
 
-### “AI engine not found”
+In a second terminal:
 
-Open Ollama or LM Studio, make sure a model is installed/loaded, and click **Check again**.
+```bash
+uv run streamlit run app.py
+```
 
-### “Model not found”
+Open the local Streamlit URL, choose an available model, upload a subtitle file, translate and download the result.
 
-Install the model in Ollama or load it in LM Studio. The app only lists models that the selected engine can currently see.
+For Ollama, install a model from its supported catalog and start the service. For LM Studio, load a model and enable its local server. The app discovers supported model endpoints. Model names and memory needs vary; choose a model that fits your hardware. See [development](docs/development.md) and [troubleshooting](docs/troubleshooting.md).
 
-### Translation is slow
+Setup is documented from the repository; this documentation update does not establish a fresh runtime or translation-quality test.
 
-Use a smaller model, close other GPU-heavy applications, or reduce the optional batch settings in **Advanced settings**.
+## Why format preservation matters
 
-### Translation stopped
+Translate the text, not the timestamp or cue identity. Review the output for names, speaker continuity, idioms, line length, RTL readability and styling. Structure and linguistic fidelity are separate quality dimensions.
 
-Your completed progress is saved. Click **Continue translation** to resume instead of starting over.
+## Developer resources
 
-## Developers
-
-Technical setup and architecture documentation:
-
-- [Development guide](docs/development.md)
 - [API reference](docs/api.md)
 - [Architecture](docs/architecture.md)
+- [Development guide](docs/development.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Evaluation plan](docs/EVALUATION.md)
 
-## Privacy
+The Python package and lockfile still use their historical identity. Package-level migration is intentionally deferred until the lockfile and deployment configuration can be tested together. No packaged desktop launcher or universal translation accuracy is promised.
 
-When using Ollama or LM Studio, translation runs locally. If you configure an online OpenAI-compatible provider, subtitle text is sent to that provider; review its privacy policy before use.
+## Privacy and data
 
-## Contributing
+Local providers keep model processing local when configured to use local endpoints. Remote OpenAI-compatible endpoints may receive subtitle text. Use only authorized subtitles. Do not redistribute copyrighted sample dialogue or translation artifacts without permission. The tracked sample files and job database require a separate provenance/privacy audit.
 
-Bug reports, improvements, translations, and documentation updates are welcome. Open an issue or pull request on GitHub.
+## Roadmap and contribution
 
-If Subtitle Translator saves you time, please **⭐ star the repository** and share it with someone who works with subtitles.
-
-## Roadmap
-
-### Available now
-
-- One-click Windows launcher.
-- Ollama and LM Studio model discovery.
-- OpenAI-compatible provider support.
-- SRT, ASS, SSA, VTT, and LRC parsing.
-- Structure-safe translation that preserves subtitle timing and styling.
-- Context-aware translation for more natural dialogue.
-- Glossary and terminology consistency.
-- Translation memory to avoid repeated work.
-- Quality review and correction loop.
-- Parallel workers for faster processing.
-- Checkpoints, cancellation, and resume.
-- API-backed progress and completed-file download.
-
-### Next planned improvements
-
-- **Automatic model download:** offer a one-click download for the recommended Gemma 4 model.
-- **Better hardware guidance:** suggest Gemma 4 E2B, E4B, 12B, 26B A4B, or 31B based on available GPU memory.
-- **More language pairs:** expand beyond the current Persian-focused workflow.
-- **Speaker profiles:** preserve different voices for characters, narration, and technical dialogue.
-- **Improved subtitle line breaking:** make translated lines easier to read on screen.
-- **Whisper-based transcription:** add speech-to-text workflows for videos without subtitles.
-- **Batch folders:** translate a whole season or folder while keeping filenames organized.
-- **Simpler local setup:** reduce the number of commands needed to start the browser app.
-- **Community glossary packs:** share terminology for anime, games, films, and technical subjects.
-- **Optional cloud providers:** support remote OpenAI-compatible services for users without a local GPU.
-
-Roadmap priorities may change based on user feedback. [Open an issue](https://github.com/mshojaei77/SubTrans-Ollama/issues) to suggest or discuss an improvement.
+See [ROADMAP.md](ROADMAP.md), [engineering instructions](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). New capabilities in the roadmap are planned, not shipped.
 
 ## License
 
-MIT License.
+[MIT](LICENSE) for original project code and documentation. Third-party dependencies and source data retain applicable rights.

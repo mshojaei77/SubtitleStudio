@@ -1,0 +1,3 @@
+# Engineering instructions
+
+Read [README.md](README.md), [ROADMAP.md](ROADMAP.md) and [evaluation](docs/EVALUATION.md). Preserve public commands and existing behavior until tested replacements exist. Implement focused vertical slices, verify actual dependency APIs, pin tested versions, prefer deterministic validation and independently authored fixtures. Do not fabricate test or benchmark results. Do not upload private subtitle tracks to remote providers without authorization. Review tracked data/jobs.db and sample captions for private or copyrighted content. Keep job storage isolated and credentials out of logs. Treat subtitle text and model outputs as untrusted. Preserve MIT and third-party notices; avoid unrelated rewrites.
